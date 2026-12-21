@@ -8,8 +8,9 @@ INCOME, EXPENSE = "#f5f5f5", RED
 CSS = f"""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap');
-html, body, [class*="st-"], .stMarkdown, button, input, textarea, select {{
-  font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+html, body, .stApp, .stMarkdown, p, label, input, textarea, select, button, h1, h2, h3, h4, h5, h6,
+[data-testid="stMarkdownContainer"], [data-testid="stMetricValue"], [data-baseweb] {{
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif !important;
 }}
 [data-testid="stAppViewContainer"], [data-testid="stHeader"] {{ background: #0a0a0a; }}
 [data-testid="stAppDeployButton"], [data-testid="stMainMenu"] {{ display: none; }}
@@ -50,6 +51,31 @@ button:focus-visible {{ outline: 2px solid #fff !important; outline-offset: 3px;
 [data-baseweb="tab-highlight"] {{ background: #fff; height: 1px; }}
 [data-testid="stAlert"] {{ background: #111; border: 1px solid {LINE}; }}
 hr {{ border-color: {LINE}; }}
+
+/* sidebar navigation: a plain list, the current page marked with a white rule */
+.st-key-page [role="radiogroup"] {{ gap: 2px; }}
+.st-key-page [data-testid="stRadioOption"] {{ padding: 9px 12px; margin: 0; width: 100%; border-left: 2px solid transparent;
+  cursor: pointer; }}
+.st-key-page [data-testid="stRadioOption"] > div > div:not([data-testid="stMarkdownContainer"]) {{ display: none !important; }}
+.st-key-page [data-testid="stRadioOption"] p {{ font-size: .98rem; color: {MUTED}; }}
+.st-key-page [data-testid="stRadioOption"]:hover p {{ color: #fff; }}
+.st-key-page [data-testid="stRadioOption"]:has(input:checked) {{ border-left-color: #fff; background: #111; }}
+.st-key-page [data-testid="stRadioOption"]:has(input:checked) p {{ color: #fff; font-weight: 500; }}
+
+/* quick-add chips: outlined, quieter than the main Save button */
+[class*="st-key-qa"] button {{ background: transparent; border: 1px solid #333; min-height: 38px; }}
+[class*="st-key-qa"] button {{ padding: 0 6px; }}
+[class*="st-key-qa"] button p {{ color: {INK}; font-size: .78rem; white-space: nowrap; }}
+[class*="st-key-qa"] button:hover {{ border-color: #fff; background: #111; }}
+
+/* secondary buttons in the page body */
+[data-testid="stMain"] .stButton button[kind="secondary"] {{ background: transparent; border: 1px solid #3a3a3a; }}
+[data-testid="stMain"] .stButton button[kind="secondary"] p {{ color: {INK}; }}
+[data-testid="stMain"] .stButton button[kind="secondary"]:hover {{ border-color: #fff; background: #111; }}
+.stDownloadButton button {{ background: transparent; border: 1px solid #3a3a3a; min-height: 44px; }}
+.stDownloadButton button:hover {{ border-color: #fff; }}
+.stProgress > div > div > div > div {{ background: #f5f5f5; }}
+[data-testid="stIconMaterial"] {{ font-family: "Material Symbols Rounded" !important; }}
 </style>
 """
 
