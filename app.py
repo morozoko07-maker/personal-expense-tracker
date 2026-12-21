@@ -2,6 +2,7 @@
 
 from datetime import date
 
+import altair as alt
 import pandas as pd
 import streamlit as st
 
@@ -115,10 +116,16 @@ with tab_charts:
             by_cat = (expenses.groupby("category")["amount"].sum()
                       .sort_values(ascending=False).rename("Amount"))
             left, right = st.columns([2, 1])
-            left.bar_chart(by_cat, horizontal=True, color="#d9534f")
+            chart = (alt.Chart(by_cat.reset_index())
+                     .mark_bar(color="#d9534f")
+                     .encode(x=alt.X("Amount:Q", title="Amount (₹)"),
+                             y=alt.Y("category:N", sort="-x", title=None),
+                             tooltip=["category", alt.Tooltip("Amount:Q", format=",.2f")]))
+            left.altair_chart(chart, width="stretch")
             right.dataframe(
-                pd.DataFrame({"Amount": by_cat,
-                              "Share": (by_cat / by_cat.sum() * 100).round(1).astype(str) + "%"}),
+                pd.DataFrame({"Category": by_cat.index, "Amount": by_cat.values,
+                              "Share": ((by_cat / by_cat.sum() * 100).round(1).astype(str) + "%").values}),
+                hide_index=True,
                 width="stretch",
                 column_config={"Amount": st.column_config.NumberColumn(format="₹%.2f")},
             )
