@@ -18,6 +18,10 @@ Python · Streamlit · SQLite · Python virtual environment · VS Code · Git & 
 5. Total income, total expenses and balance
 6. Monthly and category-wise expense charts
 
+### Additional feature (branch `feature/monthly-budget-alert`)
+- Set a monthly expense budget (stored in a `settings` table)
+- Progress bar of this month's spending, with a warning at 80% and an alert when exceeded
+
 ## Setup & run
 ```bash
 python -m venv .venv

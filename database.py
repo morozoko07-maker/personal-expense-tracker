@@ -38,6 +38,9 @@ def init_db(db_path=DB_PATH):
             )
             """
         )
+        conn.execute(
+            "CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)"
+        )
 
 
 def validate_transaction(description, category, amount, payment_mode, transaction_type):
@@ -109,3 +112,29 @@ def get_summary(df):
     income = float(df.loc[df["transaction_type"] == "Income", "amount"].sum())
     expenses = float(df.loc[df["transaction_type"] == "Expense", "amount"].sum())
     return {"income": income, "expenses": expenses, "balance": income - expenses}
+
+
+def get_monthly_budget(db_path=DB_PATH):
+    """Monthly expense budget in rupees, or 0 if none is set."""
+    with closing(get_connection(db_path)) as conn:
+        row = conn.execute("SELECT value FROM settings WHERE key = 'monthly_budget'").fetchone()
+    return float(row[0]) if row else 0.0
+
+
+def set_monthly_budget(amount, db_path=DB_PATH):
+    amount = float(amount)
+    if amount < 0:
+        raise ValueError("Budget cannot be negative.")
+    with closing(get_connection(db_path)) as conn, conn:
+        conn.execute(
+            "INSERT INTO settings (key, value) VALUES ('monthly_budget', ?) "
+            "ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+            (str(amount),),
+        )
+
+
+def get_month_expenses(df, year, month):
+    """Total expenses in the given month for a transactions DataFrame."""
+    d = df["transaction_date"]
+    mask = (df["transaction_type"] == "Expense") & (d.dt.year == year) & (d.dt.month == month)
+    return float(df.loc[mask, "amount"].sum())

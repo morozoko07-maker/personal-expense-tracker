@@ -39,6 +39,14 @@ with st.sidebar:
             db.add_transaction(t_date, desc, cat, amt, mode, t_type)
             st.success(f"{t_type} of {rupees(amt)} added.")
 
+    st.divider()
+    st.header("🎯 Monthly Budget")
+    budget_in = st.number_input("Expense limit per month (₹, 0 = off)", min_value=0.0,
+                                step=500.0, format="%.2f", value=db.get_monthly_budget())
+    if st.button("Save budget", width="stretch"):
+        db.set_monthly_budget(budget_in)
+        st.success("Budget saved.")
+
 all_df = db.get_transactions()
 
 # ---------- Feature 5: Totals ----------
@@ -49,6 +57,20 @@ c2.metric("Total Expenses", rupees(summary["expenses"]))
 c3.metric("Balance", rupees(summary["balance"]),
           delta="Surplus" if summary["balance"] >= 0 else "Deficit",
           delta_color="normal" if summary["balance"] >= 0 else "inverse")
+
+# ---------- Enhancement: monthly budget alert ----------
+budget = db.get_monthly_budget()
+if budget > 0:
+    today = date.today()
+    spent = db.get_month_expenses(all_df, today.year, today.month)
+    used = spent / budget
+    st.progress(min(used, 1.0),
+                text=f"{today:%B %Y} budget: {rupees(spent)} of {rupees(budget)} "
+                     f"({used:.0%}) used")
+    if used >= 1:
+        st.error(f"⚠️ You have exceeded this month's budget by {rupees(spent - budget)}!")
+    elif used >= 0.8:
+        st.warning(f"Heads up: only {rupees(budget - spent)} left in this month's budget.")
 
 tab_history, tab_charts = st.tabs(["📜 Transaction History", "📊 Charts"])
 
