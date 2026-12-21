@@ -318,6 +318,7 @@ const letters = (() => {
   return h1.querySelectorAll("span");
 })();
 
+gsap.ticker.lagSmoothing(0);   // keep wall-clock timing even on slow GPUs
 const tl = gsap.timeline({ defaults: { ease: "power2.inOut" } });
 tl.to(".bar", { height: "4vh", duration: 2, ease: "power1.out" }, 0)
   // panoramic sweep across the plaza
