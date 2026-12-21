@@ -50,6 +50,11 @@ button:focus-visible {{ outline: 2px solid #fff !important; outline-offset: 3px;
 [data-baseweb="tab"] {{ background: transparent; padding: 12px 0; font-weight: 500; }}
 [data-baseweb="tab-highlight"] {{ background: #fff; height: 1px; }}
 [data-testid="stAlert"] {{ background: #111; border: 1px solid {LINE}; }}
+[data-testid="stAlert"] > div {{ background: #111 !important; border-left: 2px solid {MUTED}; border-radius: 0; }}
+[data-testid="stAlert"] p {{ color: #ededed !important; }}
+.stAlert:has([data-testid="stAlertContentWarning"]) > div {{ border-left-color: #fff; }}
+.stAlert:has([data-testid="stAlertContentError"]) > div {{ border-left-color: {RED}; }}
+.stAlert:has([data-testid="stAlertContentSuccess"]) > div {{ border-left-color: #fff; }}
 hr {{ border-color: {LINE}; }}
 
 /* sidebar navigation: a plain list, the current page marked with a white rule */
