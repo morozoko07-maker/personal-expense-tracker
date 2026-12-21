@@ -22,6 +22,26 @@ Python · Streamlit · SQLite · Python virtual environment · VS Code · Git & 
 - Set a monthly expense budget (stored in a `settings` table)
 - Progress bar of this month's spending, with a warning at 80% and an alert when exceeded
 
+### Student money toolkit (branch `feature/student-money-toolkit`)
+Built around the problems students actually hit when tracking money:
+
+| Problem | Solution |
+|---|---|
+| Typos and wrong amounts | Edit any transaction inline; delete with undo |
+| Logging every chai is tedious | Quick-add chips that learn your most frequent expenses; auto-detected categories |
+| Typing in a whole month of UPI payments | Import a bank/UPI statement CSV: categories filled from keywords, duplicates skipped |
+| Forgetting rent and recharges | Bills & subscriptions with due dates, "due soon" on the overview, one-click pay |
+| Friends owe you for dinner | Split a bill, per-person balances, settle up, ready-to-send reminder message |
+| "How much can I still spend?" | Safe-to-spend per day (balance, budget, bills still due, days left) and a month-end projection |
+| One budget is too blunt | Per-category monthly limits |
+| Saving for a laptop or a trip | Goals with the monthly amount needed to hit the deadline |
+| Where does it all go? | Insights: categories running above last month's pace, weekday pattern, top spends |
+| Shared hostel laptop | Optional PIN lock (stored as a salted PBKDF2 hash) |
+| Losing data | One-click database backup and CSV export |
+
+These live in `toolkit.py` with their own tables (`category_budgets`, `bills`, `ious`, `goals`, `rules`),
+so the assessment's `transactions` table stays exactly as specified.
+
 ## Setup & run
 ```bash
 python -m venv .venv
