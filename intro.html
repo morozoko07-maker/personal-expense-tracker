@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
 <style>
   html, body { margin: 0; height: 100%; background: #000; overflow: hidden; color: #fff;
                font: 16px/1.5 Inter, system-ui, "Segoe UI", sans-serif; }
@@ -23,9 +23,14 @@
   .ui p, .enter { opacity: 0; }
   @keyframes up { to { opacity: 1; transform: none; } }
   @keyframes fade { to { opacity: 1; } }
-  .enter { margin-top: 30px; min-height: 48px; padding: 0 26px; background: transparent; color: #fff;
-           border: 1px solid rgba(255,255,255,.7); font: 500 15px Inter, sans-serif; cursor: pointer; border-radius: 0; }
+  .enter { margin-top: 32px; min-height: 54px; padding: 0 30px; background: rgba(0,0,0,.25); color: #fff;
+           border: 2px solid #fff; font: 600 19px/1 "Playfair Display", Georgia, "Times New Roman", serif;
+           letter-spacing: .01em; cursor: pointer; border-radius: 0; display: inline-flex; align-items: center; gap: 14px;
+           transition: background .25s ease, color .25s ease; }
+  .enter em { font-weight: 600; }
+  .enter .arr { font: 400 20px/1 Inter, sans-serif; transition: transform .25s ease; }
   .enter:hover { background: #fff; color: #000; }
+  .enter:hover .arr { transform: translateX(5px); }
   .skip { position: fixed; top: 18px; right: 22px; min-height: 44px; padding: 0 12px; background: none; border: 0;
           color: rgba(255,255,255,.65); font: 400 14px Inter, sans-serif; cursor: pointer; }
   .skip:hover { color: #fff; }
@@ -41,7 +46,7 @@
 <div class="ui">
   <p>Know where every rupee goes</p>
   <h1 id="h"><span>Personal</span> <span>Expense</span> <span>Tracker</span></h1>
-  <button class="enter" id="enter">Enter</button>
+  <button class="enter" id="enter"><span>Step <em>inside</em></span><span class="arr" aria-hidden="true">→</span></button>
 </div>
 <button class="skip" id="skip">Skip</button>
 <div class="credit">Panama City financial district · Pexels</div>
