@@ -10,10 +10,12 @@ import streamlit as st
 import database as db
 import theme
 import toolkit as tk
+import widgets as w
 
 st.set_page_config(page_title="Personal Expense Tracker", layout="wide")
 tk.init()
 theme.apply()
+st.html(w.CSS)
 
 TODAY = date.today()
 PAGES = ["Overview", "Transactions", "Budgets", "Bills", "Split & IOUs", "Goals", "Insights", "Settings"]
@@ -102,74 +104,79 @@ summary = db.get_summary(all_df)
 snap = tk.month_snapshot(all_df, TODAY)
 
 
-def budget_bar():
+def budget_bar(show_bar=True):
     """Enhancement: monthly budget alert."""
     budget = snap["budget"]
     if budget <= 0:
         return
     spent, used = snap["spent"], snap["spent"] / budget
-    st.progress(min(used, 1.0), text=f"{TODAY:%B %Y} budget: {rupees(spent)} of {rupees(budget)} ({used:.0%}) used")
+    if show_bar:
+        st.progress(min(used, 1.0),
+                    text=f"{TODAY:%B %Y} budget: {rupees(spent)} of {rupees(budget)} ({used:.0%}) used")
     if used >= 1:
         st.error(f"Over budget: you have spent {rupees(spent - budget)} more than this month's limit.")
     elif used >= 0.8:
         st.warning(f"Heads up: only {rupees(budget - spent)} left in this month's budget.")
 
 
+def section(label):
+    st.html(f'<div class="w-sec">{label}</div>')
+
+
 # ====================================================================== Overview
 if page == "Overview":
     st.title("Overview")
     st.caption(f"{TODAY:%A, %d %B %Y}")
-    # ---------- Feature 5: totals ----------
-    c1, c2, c3 = st.columns(3)
-    c1.metric("Total income", rupees(summary["income"]))
-    c2.metric("Total expenses", rupees(summary["expenses"]))
-    c3.metric("Balance", rupees(summary["balance"]),
-              delta="Surplus" if summary["balance"] >= 0 else "Deficit",
-              delta_color="normal" if summary["balance"] >= 0 else "inverse")
-    m1, m2, m3 = st.columns(3)
-    m1.metric("Spent this month", rupees(snap["spent"]))
-    m2.metric("Safe to spend per day", rupees(snap["per_day"]),
-              help=f"{rupees(snap['available'])} available over {snap['days_left']} days left, after "
-                   f"{rupees(snap['bills_left'])} of bills still due. Limited by your {snap['limited_by']}.")
-    m3.metric("Projected this month", rupees(snap["projected"]),
-              help="If you keep spending at this month's pace.")
-    budget_bar()
+    # ---------- Feature 5: totals and balance ----------
+    st.html(w.hero(summary, snap, TODAY))
+    budget_bar(show_bar=False)
 
-    left, right = st.columns(2)
+    left, right = st.columns([3, 2], gap="large")
     with left:
-        st.subheader("Due soon")
+        section(f"{TODAY:%B}: spending vs budget pace")
+        st.altair_chart(w.pace_chart(all_df, TODAY, snap["budget"]), width="stretch")
+    with right:
+        section(f"Where it went in {TODAY:%B}")
+        st.html(w.category_rows(tk.month_spend_by_category(all_df, TODAY.year, TODAY.month)
+                                .sort_values(ascending=False).head(6)))
+
+    left, right = st.columns([3, 2], gap="large")
+    with left:
+        section("Recent")
+        st.html(w.tx_rows(all_df.head(6)))
+    with right:
+        section("Every day, last 4 months")
+        st.html(w.spend_calendar(all_df, TODAY))
+        section("Due soon")
         bills = tk.bills_status(TODAY)
         due = bills[(~bills["paid_this_month"]) & (bills["days_left"] <= 7)] if len(bills) else bills
         if due.empty:
             st.caption("Nothing due in the next 7 days.")
         for b in due.itertuples():
-            a, z = st.columns([3, 1])
+            a, z = st.columns([3, 1], vertical_alignment="center")
             when = "overdue" if b.days_left < 0 else ("today" if b.days_left == 0 else f"in {b.days_left} days")
-            a.write(f"**{b.name}** · {rupees(b.amount)} · due {b.next_due:%d %b} ({when})")
-            if z.button("Pay", key=f"ov_pay{b.bill_id}"):
+            a.html(f'<div class="w-due"><span><b style="color:#fff;font-weight:500">{b.name}</b> · '
+                   f'{rupees(b.amount)}</span><span class="dd{" hot" if b.days_left <= 2 else ""}">{when}</span></div>')
+            if z.button("Pay", key=f"ov_pay{b.bill_id}", width="stretch"):
                 tk.pay_bill(b.bill_id)
                 flash(f"Paid {b.name}.")
                 st.rerun()
-        st.subheader("Friends")
         bal = tk.iou_balances()
         owed, owe = bal.loc[bal["net"] > 0, "net"].sum(), -bal.loc[bal["net"] < 0, "net"].sum()
-        st.write(f"Owed to you **{rupees(owed)}** · You owe **{rupees(owe)}**")
-    with right:
-        st.subheader("Goals")
-        goals = tk.get_goals(TODAY)
-        if goals.empty:
-            st.caption("No savings goals yet.")
-        for g in goals.itertuples():
-            st.progress(float(g.pct), text=f"{g.name}: {rupees(g.saved)} of {rupees(g.target)}")
-        st.subheader("Recent")
-        recent = all_df.head(5)
-        if recent.empty:
-            st.caption("No transactions yet. Use Quick add or the form in the sidebar.")
-        for r in recent.itertuples():
-            sign = "+" if r.transaction_type == "Income" else "−"
-            st.write(f"{r.transaction_date:%d %b} · {r.description} · {r.category} · **{sign}{rupees(r.amount)}**")
-    for kind, text in tk.insights(all_df, TODAY)[:2]:
-        (st.warning if kind == "up" else st.info)(text)
+        if owed or owe:
+            section("Friends")
+            st.html(f'<div class="w-due"><span>Owed to you</span><b style="color:#fff">{rupees(owed)}</b></div>'
+                    f'<div class="w-due"><span>You owe</span><b style="color:#fff">{rupees(owe)}</b></div>')
+
+    goals = tk.get_goals(TODAY)
+    if not goals.empty:
+        section("Goals")
+        st.html(w.goal_cards(goals))
+    tips = tk.insights(all_df, TODAY)[:2]
+    if tips:
+        section("Worth knowing")
+        for kind, text in tips:
+            (st.warning if kind == "up" else st.info)(text)
 
 # ================================================================== Transactions
 elif page == "Transactions":
@@ -381,13 +388,12 @@ elif page == "Split & IOUs":
 elif page == "Goals":
     st.title("Savings goals")
     goals = tk.get_goals(TODAY)
+    if not goals.empty:
+        st.html(w.goal_cards(goals))
+        section("Add or withdraw")
     for g in goals.itertuples():
-        st.markdown(f"**{g.name}**")
-        need = (f" · save {rupees(g.per_month)} a month to reach it by "
-                f"{pd.Timestamp(g.deadline):%B %Y}" if g.per_month and g.left > 0 else "")
-        st.progress(float(g.pct), text=f"{rupees(g.saved)} of {rupees(g.target)} ({g.pct:.0%}){need}"
-                    + (" · reached" if g.left <= 0 else ""))
-        a, b, c = st.columns([2, 1, 1])
+        n, a, b, c = st.columns([1.4, 2, 1, 1], vertical_alignment="center")
+        n.markdown(f"**{g.name}**")
         amt = a.number_input("Amount", min_value=0.0, step=100.0, key=f"g{g.goal_id}",
                              label_visibility="collapsed")
         if b.button("Add", key=f"ga{g.goal_id}", width="stretch"):

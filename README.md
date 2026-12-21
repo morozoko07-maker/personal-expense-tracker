@@ -36,6 +36,7 @@ Built around the problems students actually hit when tracking money:
 | One budget is too blunt | Per-category monthly limits |
 | Saving for a laptop or a trip | Goals with the monthly amount needed to hit the deadline |
 | Where does it all go? | Insights: categories running above last month's pace, weekday pattern, top spends |
+| Hard to see the month at a glance | Overview with a balance hero, budget ring, spending-vs-pace chart, category bars, a daily spending calendar and goal rings |
 | Shared hostel laptop | Optional PIN lock (stored as a salted PBKDF2 hash) |
 | Losing data | One-click database backup and CSV export |
 
