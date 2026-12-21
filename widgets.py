@@ -16,7 +16,8 @@ CSS = f"""
 .w-hero {{ display: grid; grid-template-columns: 1fr auto; gap: 40px; align-items: center;
   border-top: 1px solid {LINE}; border-bottom: 1px solid {LINE}; padding: 26px 0; margin: 6px 0 18px; }}
 .w-hero .lab {{ font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; color: {MUTED}; }}
-.w-hero .big {{ font-size: clamp(2.8rem, 6vw, 4.6rem); font-weight: 200; color: #fff; letter-spacing: -.03em;
+.w-hero .big {{ font-family: "Playfair Display", Georgia, serif; font-size: clamp(2.8rem, 6vw, 4.8rem);
+  font-weight: 700; color: #fff; letter-spacing: -.01em; font-feature-settings: 'lnum' 1;
   line-height: 1.05; margin: 6px 0 14px; font-variant-numeric: tabular-nums; }}
 .w-hero .flow {{ display: flex; gap: 34px; flex-wrap: wrap; }}
 .w-hero .flow div {{ font-size: .82rem; color: {MUTED}; }}
@@ -66,7 +67,7 @@ CSS = f"""
 
 .w-goals {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }}
 .w-goal {{ border: 1px solid {LINE}; padding: 18px; display: flex; gap: 16px; align-items: center; }}
-.w-goal .nm {{ color: #fff; font-weight: 500; }}
+.w-goal .nm {{ color: #fff; font-family: "Playfair Display", Georgia, serif; font-weight: 700; font-size: 1.15rem; }}
 .w-goal .sub {{ color: {MUTED}; font-size: .78rem; line-height: 1.6; margin-top: 2px; }}
 
 .w-sec {{ font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; color: {MUTED};

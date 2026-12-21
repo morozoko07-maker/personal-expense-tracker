@@ -7,16 +7,18 @@ INCOME, EXPENSE = "#f5f5f5", RED
 
 CSS = f"""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap');
-html, body, .stApp, .stMarkdown, p, label, input, textarea, select, button, h1, h2, h3, h4, h5, h6,
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,600;0,700;0,800;0,900;1,500&display=swap');
+html, body, .stApp, .stMarkdown, p, label, input, textarea, select, button, h4, h5, h6,
 [data-testid="stMarkdownContainer"], [data-testid="stMetricValue"], [data-baseweb] {{
   font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif !important;
 }}
 [data-testid="stAppViewContainer"], [data-testid="stHeader"] {{ background: #0a0a0a; }}
 [data-testid="stAppDeployButton"], [data-testid="stMainMenu"] {{ display: none; }}
 .block-container {{ max-width: 1200px; padding-top: 2.2rem; }}
-h1, h2, h3 {{ font-weight: 500; letter-spacing: -0.02em; color: #fff; }}
-h1 {{ font-weight: 300; font-size: clamp(2.2rem, 4.5vw, 3.4rem) !important; line-height: 1.05; }}
+/* headlines: an NYT-style serif (Playfair Display); everything else stays Inter */
+h1, h2, h3, h1 *, h2 *, h3 * {{ font-family: "Playfair Display", Georgia, "Times New Roman", serif !important; }}
+h1, h2, h3 {{ font-weight: 700; letter-spacing: -0.01em; color: #fff; font-feature-settings: 'lnum' 1; }}
+h1 {{ font-weight: 800; font-size: clamp(2.4rem, 4.8vw, 3.6rem) !important; line-height: 1.05; }}
 p, label, [data-testid="stCaptionContainer"] {{ color: {MUTED}; }}
 
 /* sidebar */
