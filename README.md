@@ -30,6 +30,9 @@ pip install -r requirements.txt
 streamlit run app.py
 ```
 
+## Credits
+Opening film: "Aerial View Of Modern Building" (Panama City financial district) from [Pexels](https://www.pexels.com/video/aerial-view-of-modern-building-2314142/), free to use under the Pexels licence.
+
 ## Workflow followed
 1. Requirement analysis
 2. Database design
