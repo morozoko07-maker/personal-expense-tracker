@@ -1,0 +1,124 @@
+"""Personal Expense Tracker - Streamlit UI."""
+
+from datetime import date
+
+import pandas as pd
+import streamlit as st
+
+import database as db
+
+st.set_page_config(page_title="Personal Expense Tracker", page_icon="💰", layout="wide")
+db.init_db()
+
+
+def rupees(x):
+    return f"₹{x:,.2f}"
+
+
+st.title("💰 Personal Expense Tracker")
+st.caption("Track your income and expenses, and understand your spending habits.")
+
+# ---------- Feature 1 & 2: Add records with validation ----------
+with st.sidebar:
+    st.header("➕ Add Transaction")
+    t_type = st.radio("Type", db.TRANSACTION_TYPES, horizontal=True, index=1)
+    with st.form("add_form", clear_on_submit=True):
+        t_date = st.date_input("Date", value=date.today(), max_value=date.today())
+        desc = st.text_input("Description", placeholder="e.g. Lunch at canteen")
+        cat = st.selectbox("Category", db.CATEGORIES[t_type])
+        amt = st.number_input("Amount (₹)", min_value=0.0, step=10.0, format="%.2f")
+        mode = st.selectbox("Payment mode", db.PAYMENT_MODES)
+        submitted = st.form_submit_button("Save", width="stretch")
+
+    if submitted:
+        errors = db.validate_transaction(desc, cat, amt, mode, t_type)
+        if errors:
+            for e in errors:
+                st.error(e)
+        else:
+            db.add_transaction(t_date, desc, cat, amt, mode, t_type)
+            st.success(f"{t_type} of {rupees(amt)} added.")
+
+all_df = db.get_transactions()
+
+# ---------- Feature 5: Totals ----------
+summary = db.get_summary(all_df)
+c1, c2, c3 = st.columns(3)
+c1.metric("Total Income", rupees(summary["income"]))
+c2.metric("Total Expenses", rupees(summary["expenses"]))
+c3.metric("Balance", rupees(summary["balance"]),
+          delta="Surplus" if summary["balance"] >= 0 else "Deficit",
+          delta_color="normal" if summary["balance"] >= 0 else "inverse")
+
+tab_history, tab_charts = st.tabs(["📜 Transaction History", "📊 Charts"])
+
+# ---------- Feature 3 & 4: History + category filter ----------
+with tab_history:
+    f1, f2 = st.columns(2)
+    type_filter = f1.selectbox("Filter by type", ["All"] + db.TRANSACTION_TYPES)
+    cat_options = (db.CATEGORIES["Income"] + db.CATEGORIES["Expense"]
+                   if type_filter == "All" else db.CATEGORIES[type_filter])
+    cat_filter = f2.selectbox("Filter by category", ["All"] + cat_options)
+
+    df = db.get_transactions(category=cat_filter, transaction_type=type_filter)
+    if df.empty:
+        st.info("No transactions found. Add one from the sidebar.")
+    else:
+        fs = db.get_summary(df)
+        st.write(f"**{len(df)}** transactions · Income {rupees(fs['income'])} · "
+                 f"Expenses {rupees(fs['expenses'])}")
+        show = df.copy()
+        show["transaction_date"] = show["transaction_date"].dt.date
+        st.dataframe(
+            show,
+            hide_index=True,
+            width="stretch",
+            column_config={
+                "transaction_id": "ID",
+                "transaction_date": "Date",
+                "description": "Description",
+                "category": "Category",
+                "amount": st.column_config.NumberColumn("Amount", format="₹%.2f"),
+                "payment_mode": "Payment Mode",
+                "transaction_type": "Type",
+            },
+        )
+        with st.expander("🗑️ Delete a transaction"):
+            del_id = st.selectbox(
+                "Transaction",
+                df["transaction_id"],
+                format_func=lambda i: (lambda r: f"#{i} · {r.transaction_date.date()} · "
+                                       f"{r.description} · {rupees(r.amount)}")(
+                    df.loc[df["transaction_id"] == i].iloc[0]),
+            )
+            if st.button("Delete", type="primary"):
+                db.delete_transaction(del_id)
+                st.rerun()
+
+# ---------- Feature 6: Monthly & category-wise charts ----------
+with tab_charts:
+    expenses = all_df[all_df["transaction_type"] == "Expense"]
+    if all_df.empty:
+        st.info("Add some transactions to see charts.")
+    else:
+        st.subheader("Monthly income vs expenses")
+        monthly = (all_df.assign(month=all_df["transaction_date"].dt.to_period("M").astype(str))
+                   .pivot_table(index="month", columns="transaction_type",
+                                values="amount", aggfunc="sum", fill_value=0)
+                   .reindex(columns=db.TRANSACTION_TYPES, fill_value=0))
+        st.bar_chart(monthly, stack=False, color=["#2e9e5b", "#d9534f"])
+
+        if expenses.empty:
+            st.info("No expenses recorded yet.")
+        else:
+            st.subheader("Category-wise expenses")
+            by_cat = (expenses.groupby("category")["amount"].sum()
+                      .sort_values(ascending=False).rename("Amount"))
+            left, right = st.columns([2, 1])
+            left.bar_chart(by_cat, horizontal=True, color="#d9534f")
+            right.dataframe(
+                pd.DataFrame({"Amount": by_cat,
+                              "Share": (by_cat / by_cat.sum() * 100).round(1).astype(str) + "%"}),
+                width="stretch",
+                column_config={"Amount": st.column_config.NumberColumn(format="₹%.2f")},
+            )
